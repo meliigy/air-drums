@@ -14,7 +14,7 @@
    PICTURE: full-bleed 3D kit on a rug, colour-coded drums, live hand skeleton docked bottom-centre
    COLOUR/TYPE: white room, charcoal rug, one colour per drum used everywhere (rings, labels, lessons); Rubik + Bungee
    LAYOUT: thin HUD top, coach left, camera centre, settings right; dialogs centred */
-:root{--a1:#e8452c;--a2:#ffb22e;--ink:#fff;--mut:#c4c8d2;--line:#ffffff24;--glass:#12151ce0;--dock:clamp(160px,25vh,232px);--top:62px}
+:root{--a1:#e8452c;--a2:#ffb22e;--ink:#fff;--mut:#c4c8d2;--line:#ffffff24;--glass:#12151ce0;--dock:clamp(200px,34vh,330px);--top:62px}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:#d9dde0;color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
@@ -261,7 +261,7 @@ input[type=range]{width:100%;accent-color:var(--a1);height:22px}
    <div class="off" id="camOff"><span>Camera is off. Use the keys on each drum, or tap them.</span><button class="btn sm" id="enableCam">Turn on camera</button></div>
   </div>
   <div class="panel" id="rightPanel">
-   <div class="ctl"><label for="sens">Sensitivity <b id="sensV">5</b></label><input type="range" id="sens" min="1" max="10" value="5"></div>
+   <div class="ctl"><label for="sens">Sensitivity <b id="sensV">4</b></label><input type="range" id="sens" min="1" max="10" value="4"></div>
    <div class="ctl"><label for="vol">Volume <b id="volV">85</b></label><input type="range" id="vol" min="0" max="100" value="85"></div>
    <div class="toggles" id="toggles"></div>
   </div>
@@ -683,7 +683,7 @@ function ellPts(z,s,n=48){const a=[];for(let i=0;i<=n;i++){const t=i/n*6.283;a.p
 
 
 /* ================= STATE / UI ================= */
-let kit=KITS.rock,S=null,paused=false,diff='easy',labels=LS.get('labels',true),kitSize=LS.get('kitSize','starter'),speed=LS.get("speed",.8),anyDrum=false,guide=false,lastStart=null;
+let kit=KITS.rock,S=null,paused=false,diff='easy',labels=LS.get('labels',true),kitSize=LS.get('kitSize2','full'),speed=LS.get("speed",.8),anyDrum=false,guide=false,lastStart=null;
 let curPads=[],ACT=new Set(),calib=LS.get('calib',null),C=null;
 const metro={on:false,bpm:90};
 const show=id=>{$$('.screen').forEach(s=>s.classList.toggle('on',s.id===id));$('#play').hidden=id!=='play';if(id!=='play')$('#calib').hidden=true;requestAnimationFrame(fitCamera)};
@@ -721,7 +721,7 @@ function openModes(){
  $('#songTitle').textContent=s.title;$('#songMeta').textContent=`${s.bpm} BPM · ${Math.floor(dur/60)}:${String(dur%60).padStart(2,'0')} · original track`;$('#songBest').textContent=fmtBest(s.id+'.'+diff);
  show('modes');
 }
-$$('[data-size]').forEach(b=>b.addEventListener('click',()=>{kitSize=b.dataset.size;LS.set('kitSize',kitSize);showKit(kit);openModes()}));
+$$('[data-size]').forEach(b=>b.addEventListener('click',()=>{kitSize=b.dataset.size;LS.set('kitSize2',kitSize);showKit(kit);openModes()}));
 $$('[data-diff]').forEach(b=>b.addEventListener('click',()=>{diff=b.dataset.diff;$$('[data-diff]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#songBest').textContent=fmtBest(SONGS[kit.id].id+'.'+diff)}));
 $$('[data-go]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.go==='kits')return startFree();show(b.dataset.go)}));
 $('#goCam').addEventListener('click',()=>{ensureAudio();startCamera();startFree()});
@@ -825,7 +825,7 @@ function buildPanels(){
  tg.innerHTML=(S.type==='free'?`<button class="tg" id="tBack" aria-pressed="${!!S.bk}">Backing beat</button><button class="tg" id="tMore" aria-pressed="${kitSize==='full'}">More drums</button>`
   :S.type==='calib'?'':`<button class="tg" id="tAny" aria-pressed="${anyDrum}" title="Any drum counts, only the timing matters">Any drum counts</button><button class="tg" id="tGuide" aria-pressed="${guide}">Guide drums</button>`)+`<button class="tg" id="tLabels" aria-pressed="${labels}">Labels</button>${camOn&&S.type!=='calib'&&S.type!=='free'?'<button class="tg" id="tCalib">Sensor setup</button>':''}`;
  $('#tBack')?.addEventListener('click',e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',on);toggleBacking(on)});
- $('#tMore')?.addEventListener('click',e=>{kitSize=kitSize==='full'?'starter':'full';LS.set('kitSize',kitSize);e.currentTarget.setAttribute('aria-pressed',kitSize==='full');showKit(kit)});
+ $('#tMore')?.addEventListener('click',e=>{kitSize=kitSize==='full'?'starter':'full';LS.set('kitSize2',kitSize);e.currentTarget.setAttribute('aria-pressed',kitSize==='full');showKit(kit)});
  $('#tMetro')?.addEventListener('click',e=>{metro.on=!metro.on;e.currentTarget.setAttribute('aria-pressed',metro.on);S.nb=0});
  $('#tAny')?.addEventListener('click',e=>{anyDrum=!anyDrum;e.currentTarget.setAttribute('aria-pressed',anyDrum)});
  $('#tGuide')?.addEventListener('click',e=>{guide=!guide;e.currentTarget.setAttribute('aria-pressed',guide);addGuide()});
@@ -903,15 +903,15 @@ async function loadModel(){
 }
 $('#enableCam').addEventListener('click',()=>startCamera());
 const sens=$('#sens'),volEl=$('#vol');
-sens.value=LS.get('sens3',5);volEl.value=Math.round(vol*100);
+sens.value=LS.get('sens4',4);volEl.value=Math.round(vol*100);
 const syncCtl=()=>{$('#sensV').textContent=sens.value;$('#volV').textContent=volEl.value};syncCtl();
-sens.addEventListener('input',()=>{syncCtl();LS.set('sens3',+sens.value)});
+sens.addEventListener('input',()=>{syncCtl();LS.set('sens4',+sens.value)});
 volEl.addEventListener('input',()=>{vol=volEl.value/100;syncCtl();LS.set('vol',+volEl.value);if(A.master)A.master.gain.value=vol});
 
 /* sensor math — camera space 0..1, mirrored so x grows to the player's right */
 const SMULT=[1.7,1.5,1.3,1.15,1,.9,.8,.7,.6,.5];
 function thresh(){if(C&&C.step===2)return .3;return (calib?.th||.85)*SMULT[sens.value-1]}
-function camBox(){return calib?.box||{x0:.15,x1:.85,y0:.12,y1:.82}}
+function camBox(){return calib?.box||{x0:.06,x1:.94,y0:.04,y1:.9}}
 function toScreen(x,y){const c=camBox(),b=kitBox,mx=(b.x1-b.x0)*.05,my=(b.y1-b.y0)*.05;
  return [b.x0-mx+(x-c.x0)/(c.x1-c.x0)*(b.x1-b.x0+2*mx),b.y0-my+(y-c.y0)/(c.y1-c.y0)*(b.y1-b.y0+2*my)]}
 function toCam(sx,sy){const c=camBox(),b=kitBox,mx=(b.x1-b.x0)*.05,my=(b.y1-b.y0)*.05;
@@ -998,8 +998,8 @@ function calibStrike(t){C.peaks.push(t.peak);const sn=curPads.find(p=>p.id==='sn
  $$('#cDots i').forEach((e,i)=>e.classList.toggle('on',i<C.peaks.length));$('#cBar').style.width=C.peaks.length/4*100+'%';
  if(C.peaks.length>=4){const med=pct(C.peaks,.5);C.th=clamp(med*.42,.3,1.3);setTimeout(()=>C&&calibStep(3),350)}}
 function finishCalib(save){
- if(!C)return;if(save){calib={box:C.box||calib?.box||{x0:.15,x1:.85,y0:.12,y1:.82},th:C.th||calib?.th||.85};LS.set('calib',calib);sens.value=5;LS.set('sens3',5);syncCtl()}
- else if(!calib){calib={box:{x0:.15,x1:.85,y0:.12,y1:.82},th:.85};LS.set('calib',calib)}
+ if(!C)return;if(save){calib={box:C.box||calib?.box||{x0:.06,x1:.94,y0:.04,y1:.9},th:C.th||calib?.th||.85};LS.set('calib',calib);sens.value=4;LS.set('sens4',4);syncCtl()}
+ else if(!calib){calib={box:{x0:.06,x1:.94,y0:.04,y1:.9},th:.85};LS.set('calib',calib)}
  const then=C.then;C=null;S=null;$('#calib').hidden=true;then?then():openModes();
 }
 
